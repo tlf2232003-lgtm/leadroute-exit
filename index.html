@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <title>LeadRouteExit — Offline Zapier Lead Router JSON Export Auditor &amp; Jan 15, 2027 Migration Planner</title>
+  <meta name="description" content="Zapier Lead Router shuts down Jan 15, 2027 (data deleted Feb 15). Inspect your 7-day ZIP JSON exports offline, flag weighted round robin / rep capacity needs, and compare Zapier MCP vs Paths vs CRM.">
+  <meta property="og:title" content="LeadRouteExit — Offline Zapier Lead Router JSON Export Auditor &amp; Jan 15, 2027 Migration Planner">
+  <meta property="og:description" content="Zapier Lead Router shuts down Jan 15, 2027 (data deleted Feb 15). Inspect your 7-day ZIP JSON exports offline, flag weighted round robin / rep capacity needs, and compare Zapier MCP vs Paths vs CRM.">
+  <meta property="og:image" content="assets/og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <span>LeadRouteExit</span>
+        <span class="badge">Shutdown: Jan 15, 2027</span>
+        <span class="badge ok">100% Offline &bull; Zero Upload</span>
+      </div>
+      <div class="small">Strict CSP <code>connect-src 'none'</code> &bull; Sales reps &amp; lead rules stay on your device</div>
+    </div>
+
+    <h1>LeadRouteExit: Offline Zapier Lead Router Export Auditor &amp; Jan 15, 2027 Migration Kit</h1>
+    <p class="lead">
+      Per Zapier's help page (updated <strong>2026-12-17</strong>; announced 2026-12-14), <strong>Zapier Lead Router</strong> (separate from Zapier Forms) shuts down on <strong>2027-01-15</strong>—login stops and Zaps using Lead Router are turned off—and routers, queues, sales reps, leads, and fields are deleted on <strong>2027-02-15</strong>.
+      Audit JSON files from Zapier's <em>"Download my setup"</em> <code>.ZIP</code> <strong>100% offline</strong> to see which routers need <strong>official Zapier MCP</strong> (or CRM native rules) versus <strong>Zapier Paths</strong>.
+    </p>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-audit">1. Offline JSON Setup Auditor</button>
+      <button class="tab-btn" data-tab="tab-paths">2. Official Migration Paths &amp; Teammate Export Rules</button>
+      <button class="tab-btn" data-tab="tab-mcp">3. Zapier MCP Rebuild Brief</button>
+      <button class="tab-btn" data-tab="tab-pro">4. Pro Offline Pack ($19)</button>
+    </div>
+
+    <section id="tab-audit" class="tab-panel active">
+      <div class="card">
+        <h2>Step 1: Drop Your "Download my setup" JSON Files Locally</h2>
+        <div class="alert warn">
+          <strong>Two Export Caveats from Zapier Docs:</strong>
+          (1) <em>"Download my setup"</em> emails a <code>.ZIP</code> link containing JSON files that <strong>expires after 7 days</strong>.
+          (2) It <strong>only exports routers created by you</strong>—teammates who created routers must download their own setups individually. (Full account data export also includes Lead Router data.)
+        </div>
+
+        <div class="grid grid-2">
+          <div>
+            <label for="fileInput">Upload Local JSON Files from Your .ZIP Export (Zero Upload)</label>
+            <input id="fileInput" type="file" multiple accept=".json,.txt">
+            <div class="small" id="fileCountNote" style="margin-top:6px;">No local files staged yet.</div>
+          </div>
+          <div>
+            <label>Or Load a Synthetic Sample (example.invalid)</label>
+            <div class="btn-row" style="margin-top:0;">
+              <button class="secondary" id="btnSampleWeighted" type="button">Weighted RR + Capacity Router</button>
+              <button class="secondary" id="btnSampleSimple" type="button">Simple Territory Router</button>
+              <button class="secondary" id="btnSampleMulti" type="button">Teammate-Owned Router</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label for="pasteJson">Paste Lead Router JSON</label>
+          <textarea id="pasteJson" placeholder="Paste JSON from your Zapier Lead Router 'Download my setup' ZIP here..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button id="btnAudit" type="button">Audit Offline Now</button>
+          <button class="secondary" id="btnExportCsv" type="button">Export Queue Matrix CSV (Free: top 5)</button>
+          <button class="secondary" id="btnExportRunbook" type="button">Export Migration Brief .md (Pro)</button>
+          <button class="secondary" id="btnExportIcs" type="button">Export Jan 15 &amp; Feb 15 .ics (Pro)</button>
+        </div>
+
+        <div id="auditSummary" style="margin-top:14px;"></div>
+
+        <div class="grid grid-4" style="margin-top:14px;">
+          <div class="stat"><div class="k">Routers Audited</div><div class="v" id="statRouters">0</div></div>
+          <div class="stat"><div class="k">Queues Mapped</div><div class="v" id="statQueues">0</div></div>
+          <div class="stat"><div class="k">MCP / CRM Required</div><div class="v" id="statMcpOnly">0</div></div>
+          <div class="stat"><div class="k">Distinct Creators</div><div class="v" id="statOwners">0</div></div>
+        </div>
+
+        <h3 style="margin-top:18px;">Router Compatibility Summary</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Router</th>
+              <th>Detected Features</th>
+              <th>Migration Path</th>
+            </tr>
+          </thead>
+          <tbody id="routerBody"></tbody>
+        </table>
+
+        <h3 style="margin-top:18px;">Queue-by-Queue Breakdown</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Router</th>
+              <th>Queue</th>
+              <th>Rules / Reps</th>
+              <th>Zapier Paths OK?</th>
+              <th>Recommendation</th>
+            </tr>
+          </thead>
+          <tbody id="queueBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-paths" class="tab-panel">
+      <div class="card">
+        <h2>Step 2: Official Migration Paths (Zapier Docs)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Official Path</th>
+              <th>Rule Order</th>
+              <th>Weighted Round Robin</th>
+              <th>Rep Capacity</th>
+              <th>Fallback Rep</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Official Zapier MCP (Rebuild from Exported JSON)</strong></td>
+              <td><span class="badge ok">Preserved</span></td>
+              <td><span class="badge ok">Preserved</span></td>
+              <td><span class="badge ok">Preserved</span></td>
+              <td><span class="badge ok">Preserved</span></td>
+            </tr>
+            <tr>
+              <td><strong>Zapier Paths (Rebuild in Zaps)</strong></td>
+              <td><span class="badge ok">Supported</span></td>
+              <td><span class="badge danger">Not Supported</span></td>
+              <td><span class="badge danger">Not Supported</span></td>
+              <td><span class="badge warn">Manual Default Path</span></td>
+            </tr>
+            <tr>
+              <td><strong>CRM Native Assignment Rules</strong></td>
+              <td><span class="badge ok">Depends on CRM</span></td>
+              <td><span class="badge ok">Check CRM Tier</span></td>
+              <td><span class="badge ok">Check CRM Tier</span></td>
+              <td><span class="badge ok">Check CRM Tier</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-mcp" class="tab-panel">
+      <div class="card">
+        <h2>Step 3: Generated Zapier MCP Rebuild Brief</h2>
+        <p class="muted">Use this structured summary alongside your exported JSON when rebuilding via official Zapier MCP or handing off to RevOps.</p>
+        <pre id="mcpSpecPreview"># Audit a router JSON file in Tab 1 to generate your brief.</pre>
+      </div>
+    </section>
+
+    <section id="tab-pro" class="tab-panel">
+      <div class="pro-box">
+        <h2>LeadRouteExit Pro Offline Pack — $19 One-Time</h2>
+        <p class="muted">
+          Standalone 100% offline ZIP bundle pre-unlocked to merge multiple teammates' exported JSON setups in one batch, export unlimited queue/rep CSV matrices, download the RevOps Migration Runbook Markdown, and add both the <strong>Jan 15, 2027 shutdown</strong> and <strong>Feb 15, 2027 deletion</strong> milestones to your calendar (<code>.ics</code>).
+        </p>
+        <div id="proStatus" style="margin-bottom:12px;"><span class="badge">Free Mode Active</span></div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; max-width:460px;">
+          <input id="proCode" type="text" placeholder="Enter unlock code (LROUTE-PRO-XXXX)" style="flex:1;">
+          <button id="btnUnlock" type="button">Unlock Pro</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>Disclaimer:</strong> LeadRouteExit is an independent, 100% offline utility not affiliated with Zapier, Inc. Dates and migration capabilities reflect Zapier's Lead Router shutdown help page (updated Dec 17, 2026: Jan 15, 2027 shutdown, Feb 15, 2027 deletion, 7-day expiring ZIP link, creator-only export, official Zapier MCP vs Paths vs CRM native rules). Zero affiliate links.
+    </footer>
+  </div>
+  <script src="assets/affiliates.js"></script>
+  <script src="assets/leadrouteexit.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "productName": "LeadRouteExit",
+  "demandId": 85,
+  "proPriceUsd": 19,
+  "currency": "USD",
+  "checkoutUrl": "",
+  "unlockPrefix": "LROUTE-PRO-",
+  "shutdownDate": "2027-01-15",
+  "deletionDate": "2027-02-15",
+  "proZipName": "leadrouteexit-pro-offline-v1.zip"
+}
